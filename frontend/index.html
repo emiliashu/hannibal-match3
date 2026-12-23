@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Ганнибал: Три в ряд</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Cormorant:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<header>
+  <h1>ГАННИБАЛ: ТРИ В РЯД</h1>
+</header>
+
+<div id="msg" class="hidden"></div>
+
+<main id="main">
+  <section id="screen-auth" class="screen active">
+    <form id="formAuth">
+      <h2 id="authTitle">Вход</h2>
+      <input id="username" placeholder="Логин (3-20)" autocomplete="username" />
+      <input id="password" type="password" placeholder="Пароль (мин 6)" autocomplete="current-password" />
+      <button type="submit" id="btnSubmitAuth">Войти</button>
+      <button type="button" id="btnToggleAuth" class="btn-secondary">Регистрация</button>
+    </form>
+  </section>
+
+  <section id="screen-levels" class="screen">
+    <h2 class="screen-title">Выбор уровня</h2>
+    <div id="levels" class="levels"></div>
+    <p class="center"><button id="btnLeader">Таблица лидеров</button></p>
+  </section>
+
+  <section id="screen-game" class="screen">
+    <div class="hud">
+      <span>Уровень: <b id="hudLevel">1</b></span>
+      <span>Очки: <b id="hudScore">0</b></span>
+      <span>Ходы: <b id="hudMoves">0</b></span>
+      <span>Цель: <b id="hudGoal">0</b></span>
+    </div>
+    <div id="boardWrap"><div id="board"></div></div>
+    <p class="center"><button id="btnBackToLevels" class="btn-secondary">К уровням</button></p>
+  </section>
+
+  <section id="screen-leader" class="screen">
+    <h2 class="screen-title">Таблица лидеров</h2>
+    <table id="leaderTable">
+      <thead><tr><th>#</th><th>Игрок</th><th>Очки</th><th>Уровень</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <p class="center"><button id="btnBackFromLeader" class="btn-secondary">Назад</button></p>
+  </section>
+</main>
+
+<div id="rightPanels" class="right-panels">
+  <aside id="sidebar" class="sidebar hidden">
+    <h3>Личный кабинет</h3>
+    <div class="profile-row"><span class="label">Игрок:</span> <span id="user"></span></div>
+    <div class="profile-row"><span class="label">Лучший рекорд:</span> <span id="bestScore">0</span></div>
+    <div class="profile-row"><span class="label">Пройдено уровней:</span> <span id="levelsDone">0 / 10</span></div>
+    <button id="btnLogout" class="btn-secondary sidebar-btn">Выйти</button>
+  </aside>
+
+  <aside id="rules" class="sidebar rules hidden">
+    <h3>Правила начисления очков</h3>
+    <div class="rule-item">3 фишки в ряд: <b>100</b> очков</div>
+    <div class="rule-item">4 фишки в ряд: <b>200</b> очков</div>
+    <div class="rule-item">5 и более фишек: <b>400</b> очков</div>
+    <div class="rule-item">Каскад: множитель <b>×1.5</b> за уровень</div>
+    <div class="rule-item">Звёзды: 1★ цель, 2★ ×1.5, 3★ ×2</div>
+  </aside>
+</div>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
