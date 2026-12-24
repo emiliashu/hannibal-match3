@@ -6,9 +6,11 @@
     "start": "node server.js",
     "dev": "node --watch server.js",
     "lint": "eslint .",
-    "test": "jest --runInBand"
+    "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js --runInBand --testTimeout=60000 --roots tests && node --test tests/game.test.mjs",
+    "build": "node build.js"
   },
   "dependencies": {
+    "@electric-sql/pglite": "^0.6.4",
     "bcrypt": "^5.1.1",
     "cors": "^2.8.5",
     "dotenv": "^16.4.5",
