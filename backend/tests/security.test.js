@@ -39,10 +39,16 @@ test('SEC-02 rejects a correctly signed access token past its expiration', async
   await access(request(app).get('/api/progress'), expired).expect(401);
 });
 
-test('SEC-03 rejects an access-token fixture signed with a different key', async () => {
+test('SEC-03 rejects an untrusted signature and a changed access-token payload', async () => {
   const fixture = jwt.sign({ sub: owner.id, username: owner.username },
     'test-fixture-untrusted-key', { expiresIn: '5m' });
   await access(request(app).get('/api/progress'), fixture).expect(401);
+
+  const [header, claims, signature] = owner.accessToken.split('.');
+  const original = JSON.parse(Buffer.from(claims, 'base64url').toString('utf8'));
+  const changed = Buffer.from(JSON.stringify({ ...original, username: 'test_fixture' }))
+    .toString('base64url');
+  await access(request(app).get('/api/progress'), `${header}.${changed}.${signature}`).expect(401);
 });
 
 test('SEC-04 rotates the refresh token and rejects its previous value', async () => {
