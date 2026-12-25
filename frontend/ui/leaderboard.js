@@ -14,7 +14,9 @@ export async function loadLeaderboard(tableEl, showError) {
     }
     rows.forEach((r, i) => {
       const tr = document.createElement('tr');
-      tr.innerHTML = `<td>${i + 1}</td><td>${r.username}</td><td>${r.score}</td><td>${r.level}</td>`;
+      for (const value of [i + 1, r.username, r.score, r.level]) {
+        tr.insertCell().textContent = String(value ?? '');
+      }
       tbody.appendChild(tr);
     });
   } catch (e) {

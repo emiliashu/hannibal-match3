@@ -14,14 +14,16 @@
   <h1>ГАННИБАЛ: ТРИ В РЯД</h1>
 </header>
 
-<div id="msg" class="hidden"></div>
+<div id="msg" role="status" class="hidden"></div>
 
 <main id="main">
   <section id="screen-auth" class="screen active">
     <form id="formAuth">
       <h2 id="authTitle">Вход</h2>
-      <input id="username" placeholder="Логин (3-20)" autocomplete="username" />
-      <input id="password" type="password" placeholder="Пароль (мин 6)" autocomplete="current-password" />
+      <label for="username">Логин</label>
+      <input id="username" placeholder="От 3 до 20 символов" autocomplete="username" required />
+      <label for="password">Пароль</label>
+      <input id="password" type="password" placeholder="От 6 символов" autocomplete="current-password" required />
       <button type="submit" id="btnSubmitAuth">Войти</button>
       <button type="button" id="btnToggleAuth" class="btn-secondary">Регистрация</button>
     </form>
@@ -41,6 +43,10 @@
       <span>Цель: <b id="hudGoal">0</b></span>
     </div>
     <div id="boardWrap"><div id="board"></div></div>
+    <div id="gameResult" class="center hidden" aria-live="polite">
+      <p id="resultText"></p>
+      <button id="btnRetrySave" type="button" class="hidden">Повторить ход</button>
+    </div>
     <p class="center"><button id="btnBackToLevels" class="btn-secondary">К уровням</button></p>
   </section>
 
@@ -65,10 +71,9 @@
 
   <aside id="rules" class="sidebar rules hidden">
     <h3>Правила начисления очков</h3>
-    <div class="rule-item">3 фишки в ряд: <b>100</b> очков</div>
-    <div class="rule-item">4 фишки в ряд: <b>200</b> очков</div>
-    <div class="rule-item">5 и более фишек: <b>400</b> очков</div>
-    <div class="rule-item">Каскад: множитель <b>×1.5</b> за уровень</div>
+    <div class="rule-item">Каждая фишка в совпадении: <b>100</b> очков</div>
+    <div class="rule-item">Обмен без совпадения тратит ход. Фишки возвращаются на место.</div>
+    <div class="rule-item">Множитель каскада: <b>×1, ×1.5, ×2</b> и далее с шагом 0.5</div>
     <div class="rule-item">Звёзды: 1★ цель, 2★ ×1.5, 3★ ×2</div>
   </aside>
 </div>

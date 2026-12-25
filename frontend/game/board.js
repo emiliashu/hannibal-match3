@@ -1,3 +1,5 @@
+import { calculateScore } from './scoring.js';
+
 export const TYPES = ['1.jpg', '2.jpg', '3.jpg', '4.jpg', '5.jpg', '6.jpg'];
 
 function randomTile() {
@@ -5,31 +7,26 @@ function randomTile() {
 }
 
 export function createBoard(rows, cols, blocked) {
+  let board;
+  do {
+    board = generateBoard(rows, cols, blocked);
+  } while (!hasMoves(board, rows, cols));
+  return board;
+}
+
+function generateBoard(rows, cols, blocked) {
   const b = [];
   for (let r = 0; r < rows; r++) {
     b[r] = [];
     for (let c = 0; c < cols; c++) {
-      b[r][c] = blocked.some(([br, bc]) => br === r && bc === c)
-        ? null
-        : randomTile();
-    }
-  }
-  let changed = true;
-  while (changed) {
-    changed = false;
-    for (let r = 0; r < rows; r++) {
-      for (let c = 0; c < cols; c++) {
-        const t = b[r][c];
-        if (!t) continue;
-        if (c >= 2 && b[r][c-1] === t && b[r][c-2] === t) {
-          b[r][c] = randomTile();
-          changed = true;
-        }
-        if (r >= 2 && b[r-1][c] === t && b[r-2][c] === t) {
-          b[r][c] = randomTile();
-          changed = true;
-        }
+      if (blocked.some(([br, bc]) => br === r && bc === c)) {
+        b[r][c] = null;
+        continue;
       }
+      const horizontal = c >= 2 && b[r][c - 1] === b[r][c - 2] ? b[r][c - 1] : null;
+      const vertical = r >= 2 && b[r - 1][c] === b[r - 2][c] ? b[r - 1][c] : null;
+      const options = TYPES.filter(tile => tile !== horizontal && tile !== vertical);
+      b[r][c] = options[Math.floor(Math.random() * options.length)];
     }
   }
   return b;
@@ -76,6 +73,7 @@ export function resolve(board, rows, cols, blocked, cascade = 1) {
     let write = rows - 1;
     for (let r = rows - 1; r >= 0; r--) {
       if (blocked.some(([br, bc]) => br === r && bc === c)) {
+        for (let empty = write; empty > r; empty--) nb[empty][c] = randomTile();
         write = r - 1;
         continue;
       }
@@ -91,7 +89,7 @@ export function resolve(board, rows, cols, blocked, cascade = 1) {
       }
     }
   }
-  const gained = Math.floor(m.size * 100 * cascade);
+  const gained = calculateScore(m.size, cascade);
   const next = resolve(nb, rows, cols, blocked, cascade + 1);
   return {
     board: next.board,
@@ -100,18 +98,53 @@ export function resolve(board, rows, cols, blocked, cascade = 1) {
   };
 }
 
-export function hasMoves(board, rows, cols, blocked) {
+export function hasMoves(board, rows, cols) {
   for (let r = 0; r < rows; r++) {
     for (let c = 0; c < cols; c++) {
       if (!board[r][c]) continue;
-      for (const [dr, dc] of [[0, 1], [1, 0]]) {
-        const nr = r + dr, nc = c + dc;
-        if (nr >= rows || nc >= cols || !board[nr][nc]) continue;
-        const test = board.map(row => [...row]);
-        [test[r][c], test[nr][nc]] = [test[nr][nc], test[r][c]];
-        if (findMatches(test, rows, cols).size > 0) return true;
-      }
+      if (c + 1 < cols && board[r][c + 1] && createsMatch(board, r, c, r, c + 1)) return true;
+      if (r + 1 < rows && board[r + 1][c] && createsMatch(board, r, c, r + 1, c)) return true;
     }
   }
   return false;
+}
+
+// A settled board has no matches, so any new line must cross a swapped cell.
+function createsMatch(board, r, c, nr, nc) {
+  const first = board[r][c];
+  const second = board[nr][nc];
+  if (first === second) return false;
+  const tileAt = (row, col) => {
+    if (row === r && col === c) return second;
+    if (row === nr && col === nc) return first;
+    return board[row]?.[col];
+  };
+  return matchesAt(tileAt, r, c, second) || matchesAt(tileAt, nr, nc, first);
+}
+
+function matchesAt(tileAt, r, c, tile) {
+  const left = tileAt(r, c - 1) === tile;
+  const right = tileAt(r, c + 1) === tile;
+  if ((left && right) || (left && tileAt(r, c - 2) === tile) ||
+      (right && tileAt(r, c + 2) === tile)) return true;
+  const up = tileAt(r - 1, c) === tile;
+  const down = tileAt(r + 1, c) === tile;
+  return (up && down) || (up && tileAt(r - 2, c) === tile) ||
+    (down && tileAt(r + 2, c) === tile);
+}
+
+export function canSwap(board, from, to) {
+  const [r, c] = from;
+  const [nr, nc] = to;
+  return Boolean(board[r]?.[c] && board[nr]?.[nc]) && Math.abs(r - nr) + Math.abs(c - nc) === 1;
+}
+
+export function swapForMatch(board, rows, cols, from, to) {
+  if (!canSwap(board, from, to)) return null;
+  const [r, c] = from;
+  const [nr, nc] = to;
+  if (!createsMatch(board, r, c, nr, nc)) return null;
+  const next = board.map(row => [...row]);
+  [next[r][c], next[nr][nc]] = [next[nr][nc], next[r][c]];
+  return next;
 }

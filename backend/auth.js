@@ -42,22 +42,21 @@ async function createSession(userId, refreshToken) {
   return rows[0].id;
 }
 
-async function findActiveSession(userId, refreshToken) {
-  const hash = hashRefresh(refreshToken);
+async function rotateSession(userId, oldToken, newToken) {
+  const expires = new Date(Date.now() + REFRESH_TTL_DAYS * 24 * 3600 * 1000);
   const { rows } = await pool.query(
-    `SELECT * FROM sessions
-     WHERE user_id = $1 AND refresh_hash = $2
-       AND revoked_at IS NULL AND expires_at > NOW()`,
-    [userId, hash]
+    `WITH revoked AS (
+       UPDATE sessions SET revoked_at = NOW()
+       WHERE user_id = $1 AND refresh_hash = $2
+         AND revoked_at IS NULL AND expires_at > NOW()
+       RETURNING user_id
+     )
+     INSERT INTO sessions (user_id, refresh_hash, expires_at)
+     SELECT user_id, $3, $4 FROM revoked
+     RETURNING id`,
+    [userId, hashRefresh(oldToken), hashRefresh(newToken), expires]
   );
-  return rows[0] || null;
-}
-
-async function revokeSession(sessionId) {
-  await pool.query(
-    `UPDATE sessions SET revoked_at = NOW() WHERE id = $1`,
-    [sessionId]
-  );
+  return rows.length > 0;
 }
 
 async function revokeAllUserSessions(userId) {
@@ -70,5 +69,5 @@ async function revokeAllUserSessions(userId) {
 
 module.exports = {
   signAccess, signRefresh, verifyRefresh, hashRefresh,
-  createSession, findActiveSession, revokeSession, revokeAllUserSessions
+  createSession, rotateSession, revokeAllUserSessions
 };

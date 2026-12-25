@@ -26,13 +26,19 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Install, lint, test
+      - name: Install dependencies
+        working-directory: backend
+        run: npm ci
+      - name: Lint
+        working-directory: backend
+        run: npm run lint
+      - name: Test
         working-directory: backend
         env:
           DATABASE_URL: postgres://postgres:postgres@localhost:5432/hannibal
           JWT_ACCESS_SECRET: ci_access
           JWT_REFRESH_SECRET: ci_refresh
-        run: |
-          npm ci
-          npm run lint || true
-          npm test
+        run: npm test
+      - name: Build frontend
+        working-directory: backend
+        run: npm run build

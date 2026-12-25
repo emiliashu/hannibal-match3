@@ -156,11 +156,13 @@ button:disabled { opacity: .5; cursor: not-allowed; }
 #boardWrap { display: flex; justify-content: center; }
 #board {
   display: grid;
-  gap: 6px;
-  width: max-content;
+  gap: 4px;
+  width: min(100%, calc(var(--columns, 4) * (var(--cell-size, 84px) + 4px) - 4px));
+  grid-template-columns: repeat(var(--columns, 4), minmax(0, 1fr));
   margin: 0 auto;
 }
 .cell {
+  aspect-ratio: 1;
   border-radius: 10px;
   display: flex;
   align-items: center;
@@ -226,6 +228,7 @@ td, th { border-bottom: 1px solid var(--border); padding: 10px; text-align: left
 th { color: var(--accent-text); font-family: var(--font-title); font-size: 20px; }
 
 .center { text-align: center; }
+#gameResult.hidden, #btnRetrySave.hidden { display: none; }
 
 @media (max-width: 1200px) {
   #main { padding: 16px 16px 60px; }

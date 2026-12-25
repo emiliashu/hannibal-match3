@@ -1,6 +1,7 @@
 const express = require('express');
 const { pool } = require('../db');
 const { authMiddleware } = require('../middleware');
+const asyncHandler = require('../async-handler');
 
 const router = express.Router();
 
@@ -27,7 +28,7 @@ function normalizeStars(stars) {
   return {};
 }
 
-router.get('/progress', authMiddleware, async (req, res) => {
+router.get('/progress', authMiddleware, asyncHandler(async (req, res) => {
   const { rows } = await pool.query(
     `SELECT user_id, current_level, best_score, stars_json, updated_at
      FROM progress WHERE user_id = $1`,
@@ -40,32 +41,10 @@ router.get('/progress', authMiddleware, async (req, res) => {
     ...rows[0],
     stars_json: normalizeStars(rows[0].stars_json)
   });
-});
+}));
 
-router.put('/progress', authMiddleware, async (req, res) => {
-  const { level, score, stars } = req.body || {};
-
-  if (typeof score !== 'number' || score < 0 || score > 1000000) {
-    return res.status(400).json({ error: 'invalid score' });
-  }
-  if (typeof level !== 'number' || level < 1 || level > 10) {
-    return res.status(400).json({ error: 'invalid level' });
-  }
-
-  const normalized = normalizeStars(stars);
-
-  await pool.query(
-    `INSERT INTO progress (user_id, current_level, best_score, stars_json)
-     VALUES ($1, $2, $3, $4::jsonb)
-     ON CONFLICT (user_id) DO UPDATE SET
-       current_level = GREATEST(progress.current_level, $2),
-       best_score    = GREATEST(progress.best_score, $3),
-       stars_json    = $4::jsonb,
-       updated_at    = NOW()`,
-    [req.user.id, level, score, JSON.stringify(normalized)]
-  );
-
-  res.json({ success: true });
+router.put('/progress', authMiddleware, (_req, res) => {
+  res.set('Allow', 'GET').status(405).json({ error: 'server-calculated progress' });
 });
 
 module.exports = router;
